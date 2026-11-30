@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebFlow | Browser Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">W</div>
+            <div>
+                <h2>WebFlow</h2>
+                <small>Browser Simulator</small>
+            </div>
+        </div>
+
+        <div class="nav-group">
+            <p class="nav-label">BROWSER</p>
+            <nav class="menu">
+                <button class="nav-btn active" data-view="dashboardView">
+                    <span class="nav-icon">⌂</span> Dashboard
+                </button>
+                <button class="nav-btn" data-view="browseView">
+                    <span class="nav-icon">🌐</span> Browse Website
+                </button>
+                <button class="nav-btn" data-view="tabsView">
+                    <span class="nav-icon">❏</span> Open Tabs
+                    <span class="badge" id="tabCountBadge">1</span>
+                </button>
+                <button class="nav-btn" data-view="bookmarksView">
+                    <span class="nav-icon">☆</span> Bookmarks
+                </button>
+            </nav>
+        </div>
+
+        <div class="nav-group">
+            <p class="nav-label">ACTIVITY</p>
+            <nav class="menu">
+                <button class="nav-btn" data-view="historyView">
+                    <span class="nav-icon">◷</span> Browsing History
+                </button>
+                <button class="nav-btn" data-view="analyticsView">
+                    <span class="nav-icon">◔</span> Browsing Analytics
+                </button>
+                <button class="nav-btn" data-view="mostVisitedView">
+                    <span class="nav-icon">★</span> Most Visited
+                </button>
+                <button class="nav-btn" data-view="closedView">
+                    <span class="nav-icon">↺</span> Recently Closed
+                </button>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <button class="nav-btn" data-view="settingsView">
+                <span class="nav-icon">⚙</span> Settings
+            </button>
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                <span>Simulator Ready</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- ==================== 1. DASHBOARD VIEW ==================== -->
+        <section class="view active" id="dashboardView">
+            <header class="page-header">
+                <div>
+                    
+                    <h1 id="greetingTitle">Good evening!</h1>
+                    <p class="subtitle">Where would you like to go today?</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-secondary" id="newPrivateTabDashBtn">🕵 New Incognito Tab</button>
+                </div>
+            </header>
+
+            <!-- Compact Hero Search -->
+            <div class="hero-card">
+                <div class="hero-header">
+                    <span class="hero-label">EXPLORE THE WEB</span>
+                    <span id="dashCurrentTabInfo" class="muted-small">Active tab: New Tab</span>
+                </div>
+                <div class="address-bar">
+                    <span class="lock-icon">🔒</span>
+                    <input type="text" id="dashUrlInput" placeholder="Search or enter website URL (e.g. github.com)...">
+                    <button class="btn-primary" id="dashVisitBtn">Go ↗</button>
+                </div>
+                <div class="recent-chips" id="recentChips">
+                    <span class="muted-small">Recently visited:</span>
+                    <span class="muted-small">None yet</span>
+                </div>
+            </div>
+
+            <!-- Quick Access (Synced from Bookmarks) -->
+            <div class="section-block">
+                <div class="section-header">
+                    <h2>Quick Access</h2>
+                    <button class="link-btn" data-jump="bookmarksView">Edit shortcuts →</button>
+                </div>
+                <div class="quick-grid" id="quickAccessGrid"></div>
+            </div>
+
+            <!-- Browsing Overview -->
+            <div class="section-block">
+                <div class="section-header">
+                    <h2>Your browsing overview</h2>
+                    <button class="link-btn" data-jump="analyticsView">Full analytics →</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Total Visits</span>
+                            <span class="stat-dot blue"></span>
+                        </div>
+                        <div class="stat-value" id="statTotalVisits">0</div>
+                        <small>Recorded visits</small>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Websites</span>
+                            <span class="stat-dot purple"></span>
+                        </div>
+                        <div class="stat-value" id="statUniqueDomains">0</div>
+                        <small>Unique domains</small>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Bookmarks</span>
+                            <span class="stat-dot green"></span>
+                        </div>
+                        <div class="stat-value" id="statTotalBookmarks">0</div>
+                        <small>Saved pages</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Feed (Singly Linked List) -->
+            <div class="section-block">
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                    <button class="link-btn" data-jump="historyView">View history →</button>
+                </div>
+                <div class="card-surface" id="recentActivityFeed">
+                    <p class="empty-state">No recent activity yet.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. BROWSE WEBSITE VIEW ==================== -->
+        <section class="view" id="browseView">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">SIMULATED BROWSER</p>
+                    <h1>Browse Website</h1>
+                </div>
+                <div class="header-actions">
+    <button class="btn-secondary" id="newNormalTabBtn">+ New Tab</button>
+    <button class="btn-private" id="newPrivateTabBtn">🕵 Private Tab</button>
+    <button class="btn-danger" id="browseCloseAllBtn">Close All Tabs</button>
+</div>
+            </header>
+
+            <!-- Tab Strip -->
+            <div class="tab-strip" id="browserTabStrip"></div>
+
+            <!-- Browser Chrome Controls -->
+            <div class="browser-toolbar" id="browserToolbar">
+                <div class="nav-controls">
+                    <button class="icon-btn" id="backBtn" title="Back">←</button>
+                    <button class="icon-btn" id="forwardBtn" title="Forward">→</button>
+                    <button class="icon-btn" id="reloadBtn" title="Reload">↻</button>
+                </div>
+                <div class="toolbar-url">
+                    <span id="privateIndicator" class="private-pill hidden">PRIVATE</span>
+                    <input type="text" id="browserUrlInput" placeholder="Enter URL or search term...">
+                    <button class="btn-primary btn-sm" id="browserGoBtn">Go</button>
+                </div>
+                <button class="icon-btn" id="bookmarkCurrentBtn" title="Bookmark current page">☆</button>
+            </div>
+
+            <!-- Simulated Viewport -->
+            <div class="viewport-card" id="browserViewport">
+                <div class="viewport-empty">
+                    <h3>New Tab</h3>
+                    <p>Enter a URL above to simulate navigation and record browsing telemetry.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. OPEN TABS & SESSIONS VIEW ==================== -->
+        <section class="view" id="tabsView">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">TAB & SESSION MANAGEMENT</p>
+                    <h1>Open Tabs & Sessions</h1>
+                </div>
+                <div class="header-actions">
+    <button class="btn-secondary" id="tabsNewBtn">+ New Tab</button>
+    <button class="btn-primary" id="saveSessionBtn">Save Current Session</button>
+    <button class="btn-danger" id="tabsCloseAllBtn">Close All Tabs</button>
+</div>
+            </header>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <h2>Active Tabs</h2>
+                </div>
+                <div class="grid-cards" id="openTabsGrid"></div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <h2>Saved Sessions</h2>
+                </div>
+                <div class="grid-cards" id="savedSessionsGrid">
+                    <p class="empty-state">No saved sessions yet. Click "Save Current Session" to snapshot your open tabs.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. BOOKMARKS VIEW ==================== -->
+        <section class="view" id="bookmarksView">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">SAVED DESTINATIONS</p>
+                    <h1>Bookmarks Manager</h1>
+                </div>
+            </header>
+
+            <div class="card-surface form-row">
+                <input type="text" id="bmTitleInput" placeholder="Bookmark title (e.g. GitHub)">
+                <input type="text" id="bmUrlInput" placeholder="URL (e.g. github.com)">
+                <input type="text" id="bmFolderInput" placeholder="Folder (e.g. Work, General)" value="General">
+                <button class="btn-primary" id="addBookmarkBtn">+ Add Bookmark</button>
+            </div>
+
+            <div class="toolbar-row">
+                <input type="text" id="bmSearchInput" placeholder="Search bookmarks by name or URL...">
+                <select id="bmFolderFilter">
+                    <option value="ALL">All Folders</option>
+                </select>
+            </div>
+
+            <div id="bookmarksContainer" class="bookmarks-container"></div>
+        </section>
+
+<!-- ==================== 5. BROWSING HISTORY VIEW ==================== -->
+        <section class="view" id="historyView">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">ACTIVITY LOG</p>
+                    <h1>Browsing History</h1>
+                </div>
+                <button class="btn-danger" id="clearHistoryBtn">Clear All History</button>
+            </header>
+
+            <div class="toolbar-row">
+                <input type="text" id="historySearchInput" placeholder="Search history by website, URL, or category...">
+                <select id="historyCategoryFilter">
+                    <option value="ALL">All Categories</option>
+                </select>
+                <input type="date" id="historyDateFilter">
+                <button class="btn-secondary" id="resetHistoryFilterBtn">Reset</button>
+            </div>
+
+            <div id="historyContainer" class="history-groups"></div>
+        </section>
+
+        <!-- ==================== 6. BROWSING ANALYTICS VIEW ==================== -->
+        <section class="view" id="analyticsView">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">INSIGHTS</p>
+                    <h1>Browsing Analytics</h1>
+                </div>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-top"><span>Total Visits</span></div>
+                    <div class="stat-value" id="anTotalVisits">0</div>
+                    <small>Normal mode visits</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span>Unique Domains</span></div>
+                    <div class="stat-value" id="anUniqueDomains">0</div>
+                    <small>Tracked via HashSet</small>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top"><span>Top Domain</span></div>
+                    <div class="stat-value stat-sm" id="anTopDomain">—</div>
+                    <small>Most frequent destination</small>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="card-surface">
+                    <h3>Visits Over Last 7 Days</h3>
+                    <div class="bar-chart" id="weeklyChart"></div>
+                </div>
+                <div class="card-surface">
+                    <h3>Most Visited Domains</h3>
+                    <div class="ranked-bars" id="topDomainsChart"></div>
+                </div>
+                <div class="card-surface">
+                    <h3>Website Categories</h3>
+                    <div class="ranked-bars" id="categoriesChart"></div>
+                </div>
+                <div class="card-surface">
+                    <h3>Daily Browsing Activity</h3>
+                    <div class="ranked-bars" id="dailyActivityChart"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 7. MOST VISITED VIEW ==================== -->
+        <section class="view" id="mostVisitedView">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">FREQUENT DESTINATIONS</p>
+                    <h1>Most Visited Websites</h1>
+                </div>
+            </header>
+            <div class="grid-cards" id="mostVisitedGrid"></div>
+        </section>
+
+        <!-- ==================== 8. RECENTLY CLOSED VIEW ==================== -->
+        <section class="view" id="closedView">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">TAB RECOVERY</p>
+                    <h1>Recently Closed Websites</h1>
+                </div>
+                <button class="btn-primary" id="restoreLastClosedBtn">↺ Restore Last Closed</button>
+            </header>
+            <div class="card-surface" id="recentlyClosedList">
+                <p class="empty-state">No recently closed tabs.</p>
+            </div>
+        </section>
+
+        <!-- ==================== 9. SETTINGS VIEW ==================== -->
+        <section class="view" id="settingsView">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">PREFERENCES</p>
+                    <h1>Settings</h1>
+                </div>
+            </header>
+            <div class="card-surface settings-card">
+                <div class="setting-row">
+                    <div>
+                        <strong>Open URLs in real browser tab</strong>
+                        <p class="muted-small">Also launch external URLs in a new browser window when visiting.</p>
+                    </div>
+                    <input type="checkbox" id="openExternalToggle">
+                </div>
+                <div class="setting-row">
+                    <div>
+                        <strong>Reset All Simulator Data</strong>
+                        <p class="muted-small">Clears history, bookmarks, sessions, and activity feed from localStorage.</p>
+                    </div>
+                    <button class="btn-danger" id="resetAllDataBtn">Reset Everything</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
